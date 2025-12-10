@@ -16,8 +16,14 @@ DAGSHUB_REPO_OWNER = "RendieRYU"
 DAGSHUB_REPO_NAME = "Telco-Churn-Experiment" 
 
 # Setup Tracking URI otomatis ke DagsHub
-dagshub.init(repo_owner=DAGSHUB_REPO_OWNER, repo_name=DAGSHUB_REPO_NAME, mlflow=True)
-mlflow.set_experiment("Telco Churn Experiment")
+if os.environ.get('GITHUB_ACTIONS') == 'true':
+    print("Sedang jalan di GitHub Actions: Skip DagsHub Login & gunakan Local Tracking")
+    # Set tracking ke folder lokal sementara agar tidak butuh internet/login
+    mlflow.set_tracking_uri("file:./mlruns")
+else:
+    # Jika jalan di laptop lokal, baru login ke DagsHub
+    dagshub.init(repo_owner=DAGSHUB_REPO_OWNER, repo_name=DAGSHUB_REPO_NAME, mlflow=True)
+    mlflow.set_experiment("Telco Churn Experiment")
 
 def load_data(folder_path):
     X_train = pd.read_csv(os.path.join(folder_path, 'X_train.csv'))
